@@ -57,3 +57,19 @@ def extract_text_from_pdf(pdf_path: Path) -> list[dict]:
     
     doc.close()
     return sections
+
+def download_and_extract(papers: list[dict], max_pdfs: int = 1000) -> dict[str, list[dict]]:
+    Path("data/pdfs").mkdir(parents=True, exist_ok=True)
+    results = {}
+
+    for paper in tqdm(papers[:max_pdfs], desc="Downloading & extracting PDFs"):
+        aid = paper["arxiv_id"]
+        pdf_path = download_pdf(aid, paper["pdf_url"])
+        if pdf_path:
+            sections = extract_text_from_pdf(pdf_path)
+            if sections:
+                results[aid] = sections
+        time.sleep(0.5)
+
+    logger.success(f"Extracted text from {len(results)} PDFs")
+    return results
