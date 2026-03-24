@@ -17,7 +17,7 @@ def chunk_text(text: str, chunk_size: int = 400, overlap: int = 50) -> list[str]
 def build_chunk_records(papers: list[dict], pdf_sections: dict[str, list[dict]], chunk_size: int = 400, overlap: int = 50) -> list[dict]:
 
     records = []
-    chunk_id = []
+    chunk_id = 0
 
     for paper in papers:
         aid = paper["arxiv_id"]
