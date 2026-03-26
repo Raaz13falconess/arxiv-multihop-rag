@@ -1,6 +1,7 @@
 import json
 from pydantic import BaseModel, field_validator
 from openai import OpenAI
+from groq import Groq
 import os
 from dotenv import load_dotenv
 from loguru import logger
@@ -31,11 +32,11 @@ Respond with JSON only — no explanation outside the JSON:
 {"subquestions": ["...", "..."], "reasoning": "why these sub-questions cover the original", "estimated_hops": 3}"""
 
 def decompose_query(question: str) -> DecomposedQuery:
-    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
     logger.info(f"Decomposing: {question[:80]}...")
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model="llama-3.3-70b-versatile",
         max_tokens=600,
         messages=[
             {"role": "system", "content": DECOMPOSE_PROMPT},

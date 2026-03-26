@@ -4,6 +4,7 @@ from loguru import logger
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+from groq import Groq
 
 from src.retrieval.retriever import Retriever
 from src.agent.decomposer import decompose_query
@@ -20,7 +21,7 @@ class HopState(TypedDict):
     citations: list[dict]
 
 retriever = Retriever()
-_openai = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+_openai = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 HOP_ANSWER_PROMPT = """You are answering a focused research sub-question using retrieved passages only.
 Be concise (2-4 sentences). If passages don't answer the question, say "Insufficient evidence." """
@@ -30,7 +31,7 @@ def _answer_from_context(question: str, passages: list[dict]) -> str:
         f"[{p['title']}]: {p['text'][:500]}" for p in passages
     )
     response = _openai.chat.completions.create(
-        model="gpt-4o",
+        model="llama-3.3-70b-versatile",
         max_tokens=300,
         messages=[
             {"role": "system", "content": HOP_ANSWER_PROMPT},

@@ -2,6 +2,7 @@ from openai import OpenAI
 import os
 from dotenv import load_dotenv
 from loguru import logger
+from groq import Groq
 
 load_dotenv()
 
@@ -20,7 +21,7 @@ Your task:
 Be precise, concise, and academically rigorous."""
 
 def synthesize_answer(original_question: str, hop_answers: list[dict]) -> dict:
-    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
     context_parts = []
     citation_map = {}
@@ -44,7 +45,7 @@ def synthesize_answer(original_question: str, hop_answers: list[dict]) -> dict:
 
     logger.info("Synthesizing final answer...")
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model="llama-3.3-70b-versatile",
         max_tokens=1200,
         messages=[
             {"role": "system", "content": SYNTHESIZE_PROMPT},
