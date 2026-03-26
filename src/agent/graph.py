@@ -21,16 +21,16 @@ class HopState(TypedDict):
     citations: list[dict]
 
 retriever = Retriever()
-_openai = Groq(api_key=os.getenv("GROQ_API_KEY"))
+_groq = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 HOP_ANSWER_PROMPT = """You are answering a focused research sub-question using retrieved passages only.
 Be concise (2-4 sentences). If passages don't answer the question, say "Insufficient evidence." """
 
-def _answer_from_context(question: str, passages: list[dict]) -> str:
+def _answer_from_context(question: str, passages: list) -> str:
     context = "\n\n".join(
-        f"[{p['title']}]: {p['text'][:500]}" for p in passages
+        f"[{p.title}]: {p.text[:500]}" for p in passages  # dot notation
     )
-    response = _openai.chat.completions.create(
+    response = _groq.chat.completions.create(
         model="llama-3.3-70b-versatile",
         max_tokens=300,
         messages=[
@@ -54,7 +54,18 @@ def retrieve_node(state: HopState) -> HopState:
     passages = retriever.retrieve(question, top_k=5)
     answer = _answer_from_context(question, passages)
 
-    new_hop = {"question": question, "answer": answer, "sources": passages}
+    # Convert RetrievedChunk dataclasses → dicts for the synthesizer
+    sources = [
+        {
+            "title": p.title,
+            "arxiv_id": p.arxiv_id,
+            "text": p.text,
+            "score": p.cross_encoder_score
+        }
+        for p in passages
+    ]
+
+    new_hop = {"question": question, "answer": answer, "sources": sources}
     return {
         **state,
         "hop_answers": state["hop_answers"] + [new_hop],
