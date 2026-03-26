@@ -5,7 +5,7 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from src.retrieval.retriever import RetrieverService
+from src.retrieval.retriever import Retriever
 from src.agent.decomposer import decompose_query
 from src.agent.synthesizer import synthesize_answer
 
@@ -19,7 +19,7 @@ class HopState(TypedDict):
     final_answer: str | None
     citations: list[dict]
 
-retriever = RetrieverService()
+retriever = Retriever()
 _openai = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 HOP_ANSWER_PROMPT = """You are answering a focused research sub-question using retrieved passages only.
