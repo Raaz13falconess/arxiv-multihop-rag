@@ -1,6 +1,6 @@
 from src.agent.graph import graph
 
-question = "How does RLHF compare to Constitutional AI for reducing toxicity in LLMs?"
+question = "What are different embedding models? How do they work?"
 
 result = graph.invoke({"original_query": question, "subquestions": [], "current_hop": 0,
                        "hop_answers": [], "final_answer": None, "citations": []})
